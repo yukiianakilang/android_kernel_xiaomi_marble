@@ -1,6 +1,7 @@
 name: Build Kernel
 
 on:
+  workflow_dispatch:
   push:
     branches: [bouquet_ci]
 
