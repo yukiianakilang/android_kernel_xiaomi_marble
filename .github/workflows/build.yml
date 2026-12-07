@@ -111,10 +111,19 @@ jobs:
           cp -f ~/dist/vendor_dlkm_modules/* ./_modules_hyperos/_vendor_dlkm_modules/
           cp -f ~/dist/Image* ./
           
-          python3 ./make_package.py "ci-${BUILD_DATE}-${SHORT_SHA}"
+          KSU_IMG=$(ls Image_ksu* 2>/dev/null | head -1)
+          if [ -n "${KSU_IMG}" ]; then
+            cp -f "${KSU_IMG}" Image
+            PKG_TAG="ci-ksu-${BUILD_DATE}-${SHORT_SHA}"
+          else
+            PKG_TAG="ci-${BUILD_DATE}-${SHORT_SHA}"
+          fi
+          echo "PKG_TAG=${PKG_TAG}" >> $GITHUB_ENV
+          
+          python3 ./make_package.py "${PKG_TAG}"
       - name: Upload artifacts
         uses: actions/upload-artifact@v7
         with:
-          path: ~/AnyKernel3/Bouquet-Kernel-ci-${{ env.BUILD_DATE }}-${{ env.SHORT_SHA }}.zip
+          path: ~/AnyKernel3/Bouquet-Kernel-${{ env.PKG_TAG }}.zip
           if-no-files-found: error
           archive: false
